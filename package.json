@@ -4,8 +4,20 @@
   "description": "A graph database that lives on the phone: points, links with proof, decisions that stick, time, search and an on-device graph neural network, in one SQLite file.",
   "license": "Apache-2.0",
   "type": "module",
-  "repository": { "type": "git", "url": "https://github.com/fenago/pocket-graph.git" },
-  "keywords": ["graph-database", "sqlite", "on-device", "react-native", "expo", "gnn", "graph-rag", "offline-first"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/fenago/pocket-graph.git"
+  },
+  "keywords": [
+    "graph-database",
+    "sqlite",
+    "on-device",
+    "react-native",
+    "expo",
+    "gnn",
+    "graph-rag",
+    "offline-first"
+  ],
   "exports": {
     ".": "./src/index.ts",
     "./core": "./src/core/index.ts",
@@ -21,9 +33,17 @@
     "./starter": "./src/starter/index.ts",
     "./store": "./src/store/index.ts",
     "./adapters/expo-sqlite": "./adapters/expo-sqlite.ts",
-    "./adapters/bun-sqlite": "./adapters/bun-sqlite.ts"
+    "./adapters/bun-sqlite": "./adapters/bun-sqlite.ts",
+    "./views": "./views/index.ts"
   },
-  "files": ["src", "adapters", "views", "prompts", "docs", "bin"],
+  "files": [
+    "src",
+    "adapters",
+    "views",
+    "prompts",
+    "docs",
+    "bin"
+  ],
   "scripts": {
     "example": "bun examples/garden.ts",
     "new": "bun bin/new-app.ts",
@@ -31,5 +51,32 @@
     "test": "bash test/run-all.sh",
     "typecheck": "tsc --noEmit"
   },
-  "devDependencies": { "@types/bun": "^1.3.0", "typescript": "~5.9.0" }
+  "devDependencies": {
+    "@types/bun": "^1.3.0",
+    "typescript": "~5.9.0"
+  },
+  "peerDependencies": {
+    "react": "*",
+    "react-native": "*",
+    "react-native-gesture-handler": ">=3",
+    "react-native-reanimated": ">=4",
+    "react-native-worklets": "*"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-native": {
+      "optional": true
+    },
+    "react-native-gesture-handler": {
+      "optional": true
+    },
+    "react-native-reanimated": {
+      "optional": true
+    },
+    "react-native-worklets": {
+      "optional": true
+    }
+  }
 }

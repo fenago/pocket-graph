@@ -8,6 +8,20 @@
         "@types/bun": "^1.3.0",
         "typescript": "~5.9.0",
       },
+      "peerDependencies": {
+        "react": "*",
+        "react-native": "*",
+        "react-native-gesture-handler": ">=3",
+        "react-native-reanimated": ">=4",
+        "react-native-worklets": "*",
+      },
+      "optionalPeers": [
+        "react",
+        "react-native",
+        "react-native-gesture-handler",
+        "react-native-reanimated",
+        "react-native-worklets",
+      ],
     },
   },
   "packages": {

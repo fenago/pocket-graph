@@ -1,4 +1,4 @@
 {
   "compilerOptions": { "strict": true, "target": "ES2022", "module": "ESNext", "moduleResolution": "bundler", "lib": ["ES2023", "DOM"], "types": ["bun"], "noEmit": true, "skipLibCheck": true, "resolveJsonModule": true },
-  "include": ["src", "adapters", "test", "bin", "examples/*.ts"]
+  "include": ["src", "adapters", "test", "bin", "examples/*.ts", "training/*.ts", "views/layout.ts", "views/labels.ts", "views/picture.ts"]
 }

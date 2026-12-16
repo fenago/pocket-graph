@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "PocketGraph Example",
+    "slug": "pocket-graph-example",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": { "supportsTablet": true, "bundleIdentifier": "dev.pocketgraph.example" },
+    "android": { "package": "dev.pocketgraph.example" },
+    "plugins": ["expo-sqlite"]
+  }
+}
