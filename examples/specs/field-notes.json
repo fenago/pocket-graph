@@ -1,0 +1,302 @@
+{
+  "specVersion": 1,
+  "app": "field-notes",
+  "summary": "A walker keeps notes on plants seen at places, stem counts, and who came along.",
+  "owner": "the walker keeping the notes",
+  "relatedParties": [
+    "people met or walked with"
+  ],
+  "kinds": [
+    {
+      "name": "person",
+      "label": "person",
+      "layer": "thing",
+      "description": "Someone met or walked with.",
+      "skipMeta": [
+        "author",
+        "measure"
+      ],
+      "examples": [
+        "Ilo Varen",
+        "Tamsa Quill",
+        "Oren Dask"
+      ]
+    },
+    {
+      "name": "place",
+      "label": "place",
+      "layer": "thing",
+      "props": [
+        {
+          "name": "region",
+          "type": "string",
+          "enum": [
+            "north",
+            "south",
+            "coast"
+          ],
+          "indexed": true
+        }
+      ],
+      "skipMeta": [
+        "author"
+      ],
+      "examples": [
+        "Brenmoor Ridge",
+        "Calder Flats",
+        "Wenlow Pond"
+      ]
+    },
+    {
+      "name": "plant",
+      "label": "plant",
+      "layer": "thing",
+      "codes": [
+        "species",
+        "local_name"
+      ],
+      "examples": [
+        "fernwort",
+        "ashbell",
+        "moss rose"
+      ]
+    },
+    {
+      "name": "walk",
+      "label": "walk",
+      "layer": "record",
+      "props": [
+        {
+          "name": "km",
+          "type": "number"
+        },
+        {
+          "name": "weather",
+          "type": "string",
+          "enum": [
+            "dry",
+            "wet",
+            "snow"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "note",
+      "label": "note",
+      "layer": [
+        "record",
+        "source"
+      ],
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "stem_count",
+      "label": "stem count",
+      "layer": "record",
+      "measurement": {
+        "unit": "stems",
+        "low": 0,
+        "high": 40
+      }
+    }
+  ],
+  "rels": [
+    {
+      "name": "mentions",
+      "from": [
+        "note"
+      ],
+      "to": [
+        "person",
+        "place",
+        "plant"
+      ],
+      "madeBy": [
+        "rule",
+        "ai"
+      ],
+      "aiMay": "suggest",
+      "proof": "required",
+      "description": "A note names it."
+    },
+    {
+      "name": "grows at",
+      "from": [
+        "plant"
+      ],
+      "to": [
+        "place"
+      ],
+      "temporal": true,
+      "madeBy": [
+        "rule",
+        "decision",
+        "ai"
+      ],
+      "aiMay": "suggest",
+      "proof": "optional",
+      "negatable": true
+    },
+    {
+      "name": "walked at",
+      "from": [
+        "walk"
+      ],
+      "to": [
+        "place"
+      ],
+      "card": {
+        "out": "one"
+      },
+      "madeBy": [
+        "record",
+        "decision"
+      ],
+      "aiMay": "never"
+    },
+    {
+      "name": "walked with",
+      "from": [
+        "walk"
+      ],
+      "to": [
+        "person"
+      ],
+      "madeBy": [
+        "record",
+        "decision"
+      ],
+      "aiMay": "never"
+    },
+    {
+      "name": "counted at",
+      "from": [
+        "stem_count"
+      ],
+      "to": [
+        "place"
+      ],
+      "card": {
+        "out": "one"
+      },
+      "madeBy": [
+        "record",
+        "decision"
+      ],
+      "aiMay": "never"
+    },
+    {
+      "name": "count of",
+      "from": [
+        "stem_count"
+      ],
+      "to": [
+        "plant"
+      ],
+      "card": {
+        "out": "one"
+      },
+      "madeBy": [
+        "record",
+        "decision"
+      ],
+      "aiMay": "never"
+    },
+    {
+      "name": "same as",
+      "from": [
+        "place",
+        "plant",
+        "person"
+      ],
+      "to": [
+        "place",
+        "plant",
+        "person"
+      ],
+      "symmetric": true,
+      "sameFamily": [
+        [
+          "place"
+        ],
+        [
+          "plant"
+        ],
+        [
+          "person"
+        ]
+      ],
+      "madeBy": [
+        "rule",
+        "decision"
+      ],
+      "aiMay": "never"
+    }
+  ],
+  "privacy": {
+    "sensitiveKinds": [
+      "person"
+    ],
+    "notes": "People named in notes stay on the device."
+  },
+  "aiPolicy": "The AI may suggest which plants grow where and what a note mentions, quoting the note. It never makes counts or walks.",
+  "standards": [
+    {
+      "name": "ISO 8601",
+      "mapping": {
+        "walk": "date of the walk"
+      }
+    },
+    {
+      "name": "BCP 47",
+      "mapping": {
+        "note": "lang of the note"
+      }
+    }
+  ],
+  "questions": [
+    {
+      "text": "Where does fernwort grow?",
+      "uses": [
+        "grows at"
+      ],
+      "shape": "neighbors"
+    },
+    {
+      "text": "Who did I walk with at Brenmoor Ridge?",
+      "uses": [
+        "walked at",
+        "walked with"
+      ]
+    },
+    {
+      "text": "How did the fernwort stem count change this year?",
+      "uses": [
+        "stem_count",
+        "count of"
+      ],
+      "shape": "measure"
+    },
+    {
+      "text": "Which notes mention Wenlow Pond?",
+      "uses": [
+        "mentions"
+      ],
+      "shape": "inverse"
+    },
+    {
+      "text": "Where did I look for ashbell and not find it?",
+      "uses": [
+        "grows at"
+      ],
+      "shape": "denied"
+    }
+  ]
+}

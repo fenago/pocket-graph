@@ -1,0 +1,291 @@
+{
+  "specVersion": 1,
+  "app": "home-repair-log",
+  "summary": "A home owner logs problems in rooms, repair jobs, the trades people who did them, parts and costs.",
+  "owner": "the home owner",
+  "relatedParties": [
+    "trades people",
+    "other people living in the home"
+  ],
+  "kinds": [
+    {
+      "name": "room",
+      "label": "room",
+      "layer": "thing",
+      "skipMeta": [
+        "author"
+      ],
+      "examples": [
+        "kitchen",
+        "loft",
+        "back porch"
+      ]
+    },
+    {
+      "name": "appliance",
+      "label": "appliance",
+      "layer": "thing",
+      "codes": [
+        "model_number",
+        "serial_number"
+      ],
+      "props": [
+        {
+          "name": "installed",
+          "type": "day"
+        }
+      ]
+    },
+    {
+      "name": "problem",
+      "label": "problem",
+      "layer": "record",
+      "props": [
+        {
+          "name": "urgency",
+          "type": "string",
+          "enum": [
+            "now",
+            "soon",
+            "someday"
+          ],
+          "required": true,
+          "indexed": true
+        }
+      ]
+    },
+    {
+      "name": "repair_job",
+      "label": "repair job",
+      "layer": "record",
+      "props": [
+        {
+          "name": "warranty_until",
+          "type": "day"
+        }
+      ]
+    },
+    {
+      "name": "trades_person",
+      "label": "trades person",
+      "layer": "thing",
+      "sensitive": true,
+      "props": [
+        {
+          "name": "trade",
+          "type": "string",
+          "enum": [
+            "plumbing",
+            "wiring",
+            "carpentry",
+            "roofing",
+            "general"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "part",
+      "label": "part",
+      "layer": "thing",
+      "codes": [
+        "part_number"
+      ]
+    },
+    {
+      "name": "cost",
+      "label": "cost",
+      "layer": "record",
+      "measurement": {
+        "unit": "USD",
+        "low": 0,
+        "high": 500
+      }
+    },
+    {
+      "name": "receipt",
+      "label": "receipt",
+      "layer": "source",
+      "sensitive": true
+    }
+  ],
+  "rels": [
+    {
+      "name": "found in",
+      "from": [
+        "problem"
+      ],
+      "to": [
+        "room",
+        "appliance"
+      ],
+      "card": {
+        "out": "one"
+      },
+      "madeBy": [
+        "record",
+        "decision"
+      ],
+      "aiMay": "never"
+    },
+    {
+      "name": "fixes",
+      "from": [
+        "repair_job"
+      ],
+      "to": [
+        "problem"
+      ],
+      "card": {
+        "in": "one"
+      },
+      "madeBy": [
+        "record",
+        "decision",
+        "ai"
+      ],
+      "aiMay": "suggest",
+      "negatable": true
+    },
+    {
+      "name": "done by",
+      "from": [
+        "repair_job"
+      ],
+      "to": [
+        "trades_person"
+      ],
+      "card": {
+        "out": "one"
+      },
+      "madeBy": [
+        "record",
+        "decision"
+      ],
+      "aiMay": "never"
+    },
+    {
+      "name": "used part",
+      "from": [
+        "repair_job"
+      ],
+      "to": [
+        "part"
+      ],
+      "madeBy": [
+        "record",
+        "reader",
+        "decision"
+      ],
+      "aiMay": "never"
+    },
+    {
+      "name": "cost of",
+      "from": [
+        "cost"
+      ],
+      "to": [
+        "repair_job"
+      ],
+      "card": {
+        "out": "one"
+      },
+      "madeBy": [
+        "record",
+        "reader",
+        "decision"
+      ],
+      "aiMay": "never",
+      "proof": "optional"
+    },
+    {
+      "name": "shown on",
+      "from": [
+        "cost",
+        "part"
+      ],
+      "to": [
+        "receipt"
+      ],
+      "madeBy": [
+        "reader",
+        "decision"
+      ],
+      "aiMay": "never",
+      "proof": "required"
+    },
+    {
+      "name": "located in",
+      "from": [
+        "appliance"
+      ],
+      "to": [
+        "room"
+      ],
+      "card": {
+        "out": "one",
+        "whileCurrent": true
+      },
+      "temporal": true,
+      "madeBy": [
+        "record",
+        "decision"
+      ],
+      "aiMay": "never"
+    }
+  ],
+  "privacy": {
+    "sensitiveKinds": [
+      "trades_person",
+      "receipt"
+    ],
+    "notes": "Names and phone numbers of trades people, and receipts, never leave the device."
+  },
+  "aiPolicy": "The AI may suggest which job fixed which problem. Costs and parts come only from receipts or the owner.",
+  "standards": [
+    {
+      "name": "ISO 4217",
+      "mapping": {
+        "cost": "currency code"
+      }
+    }
+  ],
+  "questions": [
+    {
+      "text": "What did we spend on the kitchen this year?",
+      "uses": [
+        "cost",
+        "cost of",
+        "fixes",
+        "found in"
+      ]
+    },
+    {
+      "text": "Who fixed the leak under the sink?",
+      "uses": [
+        "fixes",
+        "done by"
+      ]
+    },
+    {
+      "text": "Which repairs are still under warranty?",
+      "uses": [
+        "repair_job"
+      ]
+    },
+    {
+      "text": "Which problems have no repair job yet?",
+      "uses": [
+        "problem",
+        "fixes"
+      ]
+    },
+    {
+      "text": "Where was the dryer before it moved to the loft?",
+      "uses": [
+        "located in"
+      ],
+      "shape": "as_of"
+    }
+  ]
+}

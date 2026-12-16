@@ -1,0 +1,15 @@
+node_modules/
+*.log
+.DS_Store
+*.db
+*.sqlite*
+.env*
+*.p8
+*.pem
+__pycache__/
+.expo/
+ios/
+android/
+dist/
+training/out/
+my-app/
