@@ -1,6 +1,6 @@
 import * as SQLite from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
-import { createDecisions, createGraphQuery, defineSchema, graphStore, syncGraph, type Decisions, type GraphQuery } from 'pocket-graph';
+import { createDecisions, createGraphQuery, defineSchema, graphStore, syncGraph, type GraphQuery } from 'pocket-graph';
 import { expoSql } from 'pocket-graph/adapters/expo-sqlite';
 import { GraphView3D, loadPicture, type GraphLayout, type Picture } from 'pocket-graph/views';
 import { useEffect, useState } from 'react';
@@ -11,7 +11,7 @@ import { plugin, rows, schema } from './garden';
 const scope = 'me';
 const ask = { scope, audience: 'device' } as const;
 const LAYOUTS: { id: GraphLayout; name: string }[] = [{ id: 'web', name: 'Web' }, { id: 'layers', name: 'Layers' }, { id: 'groups', name: 'Groups' }];
-type Open = { query: GraphQuery; decisions: Decisions };
+type Open = { query: GraphQuery; decisions: ReturnType<typeof createDecisions> };
 type Fact = { key: string; text: string; proof: string };
 
 let opening: Promise<Open> | null = null;
@@ -34,7 +34,7 @@ export default function App() {
   const [layout, setLayout] = useState<GraphLayout>('web');
   const [selected, setSelected] = useState<string | null>(null);
   const [facts, setFacts] = useState<Fact[]>([]);
-  const [merged, setMerged] = useState<number | null>(null);
+  const [merged, setMerged] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [turning, setTurning] = useState(false);
   const text = { color: dark ? '#f5f5f2' : '#1f1f1d' };
@@ -43,7 +43,11 @@ export default function App() {
   const load = async () => setPicture(await loadPicture((await openGraph()).query, ask, { faint: ['mentioned with'] }));
   const attempt = (f: () => Promise<void>) => f().catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
   useEffect(() => {
-    void attempt(load);
+    void attempt(async () => {
+      await load();
+      // A fix made last time is still in force: show its undo.
+      setMerged((await (await openGraph()).decisions.list(scope)).find((d) => d.kind === 'merge')?.id ?? null);
+    });
   }, []);
 
   const select = (id: string | null) => {
@@ -71,7 +75,7 @@ export default function App() {
       if (merged != null) {
         await decisions.undo(merged);
         setMerged(null);
-      } else setMerged((await decisions.decide({ scope, kind: 'merge', target: { into: 'plant:ashbell', from: 'plant:ash bell' } })).seq);
+      } else setMerged((await decisions.decide(scope, { kind: 'merge', into: 'plant:ashbell', from: 'plant:ash bell' })).id);
       setSelected(null);
       setFacts([]);
       await load();

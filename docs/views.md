@@ -1,7 +1,29 @@
-# @pocket-graph/views: ready-made 3D graph screens
+# 3D graph screens
 
-Status: design, December 15, 2026. Nothing here is built yet. Examples use the made-up field-notes app (people,
-places, plants, trips, notes, sightings), like the rest of pocket-graph.
+`pocket-graph/views` shows any PocketGraph as a ball of dots you turn with a finger.
+
+| Built today | Planned (the design below) |
+|---|---|
+| Web, layers and groups layouts | Time axis, path and focus views |
+| Turn, pinch to zoom, tap a dot, reset | Skia drawing for thousands of dots |
+| Names that don't cover each other, light and dark, Reduce Motion, spoken labels | A plain list view, saved positions |
+
+```tsx
+import { GraphView3D, loadPicture } from 'pocket-graph/views';
+
+const picture = await loadPicture(query, { scope: 'me', audience: 'device' }, { faint: ['mentioned with'] });
+<GraphView3D picture={picture} layout="web" selected={id} onSelect={setId} />
+```
+
+It draws up to 150 dots by default and returns `hidden`, the number that did not fit. Private things are left out unless
+you pass `showPrivate`. It needs react-native-gesture-handler 3, react-native-reanimated 4 and react-native-worklets, all
+of which are in Expo Go. A working app is in [examples/expo-app](../examples/expo-app).
+
+---
+
+# The full design
+
+Written before the screens above. Where they differ, the code and the section above are right.
 
 ## 0. In plain words
 

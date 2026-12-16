@@ -36,7 +36,21 @@ After a rebuild:       Ashbell, Fernwort
 After undo:            Ash bell, Ashbell, Fernwort
 ```
 
-The whole thing is one file you can read: [examples/garden.ts](examples/garden.ts). Run every test with `bun run test`.
+Read how it works in [garden-plugin.ts](examples/garden-plugin.ts) (what the rows mean) and [garden.ts](examples/garden.ts) (asking and correcting). Run every test with `bun run test`.
+
+### See it on a phone
+
+<img src="docs/images/example-app.png" width="260" align="right" alt="The example app: a garden as a ball of linked dots, with the tapped plant's links and the words that prove them.">
+
+```bash
+cd examples/expo-app
+npm install
+npx expo start
+```
+
+Press `i` for the iOS simulator or `a` for Android. Turn the graph with a finger, tap a dot to see its links and their proof, and merge two spellings of one plant.
+
+<br clear="right">
 
 ## Make one for your own app
 
@@ -84,7 +98,7 @@ Each way writes `my-app/` with `schema.ts`, `spec.json`, `sample.json` and `ques
 
 ### 3. Write the plug-in
 
-The plug-in is the only part you write. It says what your rows mean. Prompt 4 has a coding agent write it for you, or follow the four steps in [examples/garden.ts](examples/garden.ts):
+The plug-in is the only part you write. It says what your rows mean. Prompt 4 has a coding agent write it for you, or start from a copy of [garden-plugin.ts](examples/garden-plugin.ts):
 
 | You write | It answers |
 |---|---|
@@ -133,6 +147,7 @@ To encrypt the file, turn on SQLCipher in the expo-sqlite config plugin and set 
 | **Summaries** | Groups (a year, a place) with a written summary that refreshes only when its members change. |
 | **Privacy built in** | Every question says who will read the answer. `cloud` drops private rows inside the query. |
 | **History** | "Why is this here?", a change log, and undo for a whole import. |
+| **3D screens** | Ready-made React Native views you turn with a finger: web, layers and groups. |
 | **Graph neural network** | A small model (under 0.5 MB in our first app) that suggests and ranks on the phone in plain TypeScript. It learns from the person's yes and no without sending anything anywhere. |
 
 **Speed:** with 6,090 points on a Mac, 95% of calls took under 1 ms for neighbors and under 4 ms for a 2-hop pattern (`PG_BENCH=1 bun test/query-selftest.ts`). Phones are slower, so measure on yours.
@@ -141,12 +156,23 @@ To encrypt the file, turn on SQLCipher in the expo-sqlite config plugin and set 
 
 Do this after the graph works. Start with the plain rules; a model is worth adding only if it beats them.
 
-1. **[Playbook](docs/playbook.md):** the whole process, from choosing what to predict to tuning after launch, with the mistakes we made.
-2. **[Find data](docs/sources.md):** sources, licenses and generators, with [prompt 6](prompts/6-find-training-data.md).
-3. **[Rent a GPU](docs/training-on-lambda.md):** step by step on Lambda, with prices and how to shut it down.
-4. **[The model](docs/learn.md):** inputs, file format, and how it runs on the phone.
+**Try the trainer.** It makes its own data, trains in about a minute on a laptop, and checks that the phone gives the same answers:
 
-Our first model had 14 predictions and learned from a million made-up people for about $14 of GPU time. Its [trainer](https://github.com/fenago/superhealth/tree/0df606d6717bd65b393221532be8b6115b1c9f0b/training/health-gnn/train) is a full working example.
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r training/requirements.txt
+bun training/make-data.ts && python training/train.py && bun training/check.ts
+```
+
+Then change [one file](training/example.ts) to make it yours. The guides:
+
+1. **[Trainer](training/README.md):** the three steps, and how to load the model in an app.
+2. **[Playbook](docs/playbook.md):** the whole process, from choosing what to predict to tuning after launch, with the mistakes we made.
+3. **[Find data](docs/sources.md):** sources, licenses and generators, with [prompt 6](prompts/6-find-training-data.md).
+4. **[Rent a GPU](docs/training-on-lambda.md):** step by step on Lambda, with prices and how to shut it down.
+5. **[The model](docs/learn.md):** inputs, file format, and how it runs on the phone.
+
+Our first real model had 14 predictions and learned from a million made-up people for about $14 of GPU time. Its [larger trainer](https://github.com/fenago/superhealth/tree/0df606d6717bd65b393221532be8b6115b1c9f0b/training/health-gnn/train) is public too.
 
 ## Find your way around
 
@@ -154,8 +180,10 @@ Our first model had 14 predictions and learned from a million made-up people for
 |---|---|
 | [`src/`](src) | The engine: `core` (types), `schema`, `derive`, `store`, `query`, `decisions`, `history`, `plan`, `groups`, `ground`, `learn`, `starter` |
 | [`adapters/`](adapters) | expo-sqlite for phones, bun:sqlite for tests |
+| [`views/`](views) | The 3D screens for React Native |
+| [`training/`](training) | The graph neural network trainer |
 | [`prompts/`](prompts) | The seven starter prompts |
-| [`examples/`](examples) | The garden log, and three finished designs: field notes, home repairs, learning |
+| [`examples/`](examples) | The garden log, an Expo app, and three finished designs: field notes, home repairs, learning |
 | [`docs/`](docs) | [Design](docs/design.md), [schema starter](docs/schema-starter.md), [playbook](docs/playbook.md), [a learning app, worked through](docs/learning-voyage.md), [3D views](docs/views.md) |
 | [`test/`](test) | Every test, on made-up data |
 
@@ -168,7 +196,7 @@ Our first model had 14 predictions and learned from a million made-up people for
 
 ## Status
 
-Version 0.1, December 2026. The engine runs in [Super Health](https://github.com/fenago/superhealth), a health app in testing on iPhone. Names and tables may still change before 1.0. It isn't on npm yet, so install it from GitHub.
+Version 0.1, December 2026. The engine runs in [Super Health](https://github.com/fenago/superhealth), a health app in testing on iPhone. The Expo example was checked on the iOS simulator; Android has not been tested yet. Names and tables may still change before 1.0. It isn't on npm yet, so install it from GitHub.
 
 ## Contributing and license
 

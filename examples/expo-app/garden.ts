@@ -35,6 +35,7 @@ const row = (table: string, kind: string, id: string, name: string, text: string
 
 export const plugin: PluginX<Rows> = {
   schema,
+  // One record for every row.
   records: (r) => [
     ...r.beds.map((b) => row('beds', 'bed', b.id, b.name, b.name, null)),
     ...r.helpers.map((h) => row('helpers', 'helper', h.id, h.name, h.name, null)),
@@ -51,7 +52,7 @@ export const plugin: PluginX<Rows> = {
       const ref = `plants:${p.id}`;
       const bed = r.beds.find((b) => b.id === p.bed)!.name;
       const who = r.helpers.find((h) => h.id === p.helper)!.name;
-      const link = (rel: string, to: string, quote: string) => ({ a: thingOf(ref)!, rel, b: thingOf(to)!, origin: `record:${ref}` as const, valid_from: p.since, proof: [{ passage_id: ownPassage(ref)!, quote }] });
+      const link = (rel: string, to: string, quote: string) => ({ a: thingOf(ref)!, rel, b: thingOf(to)!, origin: `record:${ref}` as const, valid_from: p.since, proof: { passage_id: ownPassage(ref)!, quote } });
       return [link('grows in', `beds:${p.bed}`, `grows in ${bed}`), link('planted by', `helpers:${p.helper}`, `planted by ${who}`)];
     }),
 };

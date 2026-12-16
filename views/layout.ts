@@ -204,7 +204,7 @@ export function groups3dLayout(center: string, items: { ref: string; group: stri
     const u = norm(cross(n, up));
     const v = cross(n, u);
     mine.forEach((it, j) => {
-      const ring = 0.12 + 0.08 * Math.floor(j / 8);
+      const ring = 0.2 + 0.14 * Math.floor(j / 8);
       const a = (2 * Math.PI * (j % 8)) / Math.min(8, mine.length) + (j >= 8 ? 0.4 : 0);
       const dx = mine.length === 1 ? 0 : Math.cos(a) * ring;
       const dy = mine.length === 1 ? 0 : Math.sin(a) * ring;

@@ -13,3 +13,9 @@ android/
 dist/
 training/out/
 my-app/
+
+training/data/
+training/out/
+.venv/
+__pycache__/
+my-app/

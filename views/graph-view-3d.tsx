@@ -79,7 +79,7 @@ function Line3({ a, b, v, color, on, dimmed, faint }: { a: XYZ; b: XYZ; v: Cam; 
     const len = Math.max(0.01, Math.hypot(x2 - x1, y2 - y1));
     const depth = (p.z + q.z) / 2;
     return {
-      opacity: (on ? 0.95 : faint ? (dimmed ? 0.12 : 0.35) : dimmed ? 0.06 : 0.55) * clamp(0.45 + depth * 0.35, 0.15, 1),
+      opacity: (on ? 0.95 : faint ? (dimmed ? 0.12 : 0.35) : dimmed ? 0.06 : 0.55) * clamp(0.45 + depth * 0.35, on ? 0.8 : 0.15, 1),
       zIndex: Math.round((depth + 1) * 1000),
       transform: [{ translateX: (x1 + x2) / 2 }, { translateY: (y1 + y2) / 2 }, { rotate: `${Math.atan2(y2 - y1, x2 - x1)}rad` }, { scaleX: len / 100 }],
     };
@@ -87,12 +87,12 @@ function Line3({ a, b, v, color, on, dimmed, faint }: { a: XYZ; b: XYZ; v: Cam; 
   return <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: -50, top: on ? -1.25 : -0.75, width: 100, height: on ? 2.5 : 1.5, backgroundColor: color }, style]} />;
 }
 
-function Dot3({ id, p, v, size, children, onPress, label, selected, dim }: { id: string; p: XYZ; v: Cam; size: number; children: React.ReactNode; onPress: () => void; label: string; selected: boolean; dim: boolean }) {
+function Dot3({ id, p, v, size, children, onPress, label, selected, dim, lit }: { id: string; p: XYZ; v: Cam; size: number; children: React.ReactNode; onPress: () => void; label: string; selected: boolean; dim: boolean; lit: boolean }) {
   const style = useAnimatedStyle(() => {
     const q = project(p, v.yaw.get(), v.pitch.get());
     const s = v.R * v.zoom.get();
     return {
-      opacity: (dim ? 0.25 : 1) * clamp(0.55 + q.z * 0.45, 0.25, 1),
+      opacity: (dim ? 0.25 : 1) * clamp(0.55 + q.z * 0.45, lit ? 0.85 : 0.25, 1),
       zIndex: Math.round((q.z + 1) * 1000) + 1,
       transform: [{ translateX: v.cx + q.x * s }, { translateY: v.cy + q.y * s }, { scale: clamp(q.k * (0.7 + 0.3 * v.zoom.get()), 0.5, 2) }],
     };
@@ -111,7 +111,7 @@ function Label3({ p, v, text, always, bold, color, bg, box }: { p: XYZ; v: Cam; 
     const q = project(p, v.yaw.get(), v.pitch.get());
     const s = v.R * v.zoom.get();
     return {
-      opacity: always ? clamp(0.5 + q.z * 0.5, 0.35, 1) : clamp(q.z * 2.5, 0, 1),
+      opacity: always ? clamp(0.5 + q.z * 0.5, 0.9, 1) : clamp(q.z * 2.5, 0, 1),
       zIndex: Math.round((q.z + 1) * 1000) + 2,
       transform: [{ translateX: v.cx + q.x * s + box.dx }, { translateY: v.cy + q.y * s + box.dy }],
     };
@@ -180,7 +180,7 @@ export function GraphView3D({ picture, layout = 'web', selected = null, onSelect
     );
     const items = dots.flatMap((d) => {
       const a = at.get(d.id);
-      const prio = selected === d.id ? 0 : d.marked || linked.has(d.id) ? 2 : names && a && a.z > 0 ? 3 : -1;
+      const prio = selected === d.id ? 0 : d.marked || linked.has(d.id) ? 2 : names && !selected && a && a.z > 0 ? 3 : -1;
       if (!a || prio < 0 || a.x < 0 || a.y < 0 || a.x > w || a.y > h) return [];
       return [{ ref: d.id, x: a.x, y: a.y, r: (sizeOf(d) * Math.min(2, a.k)) / 2, text: d.label, prio }];
     });
@@ -290,7 +290,7 @@ export function GraphView3D({ picture, layout = 'web', selected = null, onSelect
                   const on = selected === d.id;
                   const n = degree.get(d.id) ?? 0;
                   return (
-                    <Dot3 key={d.id} id={d.id} p={p} v={v} size={size} selected={on} dim={!!selected && !on && !linked.has(d.id)} label={words?.dot?.(d, n) ?? `${d.label}, ${d.kind}, ${n} ${n === 1 ? 'link' : 'links'}`} onPress={() => onSelect?.(on ? null : d.id)}>
+                    <Dot3 key={d.id} id={d.id} p={p} v={v} size={size} selected={on} lit={on || linked.has(d.id)} dim={!!selected && !on && !linked.has(d.id)} label={words?.dot?.(d, n) ?? `${d.label}, ${d.kind}, ${n} ${n === 1 ? 'link' : 'links'}`} onPress={() => onSelect?.(on ? null : d.id)}>
                       <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: c.kind[d.kind], borderWidth: on || d.marked ? 3 : 0, borderColor: on ? c.text : c.accent }} />
                     </Dot3>
                   );

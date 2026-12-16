@@ -14,7 +14,7 @@ type Box = { x: number; y: number; w: number; h: number };
 /** About how big a name is drawn (10.5 pt, up to 2 lines of 90 pt). */
 export function labelSize(text: string): { w: number; h: number } {
   const chars = text.length;
-  const one = chars * 5.7 + 6;
+  const one = chars * 6.2 + 10;
   if (one <= 90) return { w: Math.max(24, one), h: 14 };
   return { w: 90, h: 27 };
 }
