@@ -19,7 +19,7 @@ import { executePlan, runPlan } from '../src/plan';
 import { gardenDb, GARDEN_INDEXED_PROPS, gardenRows } from './garden';
 import { BUDGET, timeCalls } from './query-timing';
 
-declare const process: { exit(code: number): never };
+declare const process: { exit(code: number): never; env: Record<string, string | undefined> };
 const T0 = performance.now();
 let pass = 0;
 const fails: string[] = [];
