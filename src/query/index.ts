@@ -4,3 +4,5 @@ export type { NodePassage, PassageQuery, PassagesOfOpts, QueryOptions, RecordRow
 export { QUERY_INDEXES, propIndexes } from './rows';
 export { buildSeries, rangeOf, slopePerYear, downsample, SERIES_CHART_POINTS } from './series';
 export { edgeIn, nodeIn, dayMs } from './time';
+export { thingCard } from './card';
+export type { CardLink, CardOpts, CardPeer, ThingCard } from './card';

@@ -301,6 +301,17 @@ function* stepsOf<Rows>(plugin: PluginX<Rows>, rows: Rows, scope: string, opts: 
     th.names.add(fold(rn.name));
   }
 
+  // A mention-only thing that a record already holds under another key (a test kept by its code, named in a note
+  // by its name) is that record's thing: its names go there, so a note's mention and the rows meet in one thing.
+  const recordedName = new Map<string, string>();
+  for (const th of things.values()) for (const x of th.names) if (!recordedName.has(`${th.node.kind}|${x}`)) recordedName.set(`${th.node.kind}|${x}`, th.node.id);
+  for (const [id, t] of [...textThing]) {
+    const same = t.names.map((x) => recordedName.get(`${t.kind}|${fold(x)}`)).find((x): x is string => !!x);
+    if (!same) continue;
+    for (const x of t.names) things.get(same)!.names.add(fold(x));
+    textThing.delete(id);
+  }
+
   yield { done: total, total };
   // ---- 3. Mentions.
   const nameIndex = new Map<string, Set<string>>();
