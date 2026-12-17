@@ -82,7 +82,7 @@ with the graph, 34 without), and plain "find this" questions did slightly better
 When every needed source was found, 63 of 142 answers were good. When one was missing, 1 of 30. Finding everything is
 necessary, and not enough.
 
-## Six lessons
+## Nine lessons
 
 1. **Where the links come from decides everything.** Don't let a phone-size model guess "you need X before Y". In a
    published study of course notes, a 3B model's links were judged right only 9% to 36% of the time
@@ -101,5 +101,16 @@ necessary, and not enough.
    only from 8 to 7 of 50 on a student we hadn't. Long jumps over missing steps were also often wrong, so we took those out.
 6. **A map of general ideas finds general connections.** Against a list written by an expert beforehand, the graph had 43 of 91
    connections between classes. Math with science was good. Novels with history were almost all missed.
+7. **Sort links into sure and not sure, and count them apart.** A match that rests on one word was compared with the idea's
+   definition by meaning; closeness ranked a right match above a wrong one 9 times in 10. On a student we hadn't tuned on,
+   "sure" links were 30 right, 7 weak, 4 wrong; "not sure" were 12, 14, 9. Better, not clean: 1 in 10 sure links still wrong.
+8. **Write the truth so a script can check it.** Each connection an expert wants found names the note and an exact quote at
+   both ends. Then the count repeats without a reader, and a stricter count showed the real gap: 11 of 42 connections
+   between classes found for a new student. Closeness of two ideas' definitions does not find the missing links
+   (1,314 candidate pairs, mostly nonsense); they have to be written and checked.
+9. **More graph is not a better answer.** Passages from two classes that are each other's closest were 6 in 10 worth showing,
+   once short ones (dates, reminders) were left out. Handing them to the model changed no answer for the better. Blind
+   grades for 172 questions were the same with and without the three changes above (59 and 58 good; 30 with no graph).
+   Measure each part by itself before it goes in front of the model.
 
 Tested in `test/recipes-selftest.ts`.
