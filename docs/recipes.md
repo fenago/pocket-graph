@@ -113,4 +113,6 @@ necessary, and not enough.
    grades for 172 questions were the same with and without the three changes above (59 and 58 good; 30 with no graph).
    Measure each part by itself before it goes in front of the model.
 
+The whole story for apps whose data is mostly free text, technique by technique: [free-text.md](free-text.md).
+
 Tested in `test/recipes-selftest.ts`.
