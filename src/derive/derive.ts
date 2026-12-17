@@ -488,7 +488,10 @@ function* stepsOf<Rows>(plugin: PluginX<Rows>, rows: Rows, scope: string, opts: 
     const a = things.get(l.a)?.node;
     const b = things.get(l.b)?.node;
     if (!a || !b) continue;
-    if (a.state === 'past' || b.state === 'past') l.valid_until = l.last_seen ?? (a.state === 'past' ? a.last_on : b.last_on) ?? 'ended';
+    if (a.state !== 'past' && b.state !== 'past') continue;
+    // It ended when the first of its two ends did (a place left, a person gone), never before the last row that showed it.
+    const ended = [a, b].filter((x) => x.state === 'past').map((x) => x.last_on).filter((d): d is string => !!d).sort()[0] ?? null;
+    l.valid_until = ended && (!l.last_seen || ended >= l.last_seen) ? ended : (l.last_seen ?? ended ?? 'ended');
   }
   // A rel that is one-at-a-time while current (one owner at a time): when rows give several current ones,
   // the older ones ended when the newest began (never two current, never a cardinality quarantine).
