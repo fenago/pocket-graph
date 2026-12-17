@@ -82,7 +82,7 @@ with the graph, 34 without), and plain "find this" questions did slightly better
 When every needed source was found, 63 of 142 answers were good. When one was missing, 1 of 30. Finding everything is
 necessary, and not enough.
 
-## Four lessons
+## Six lessons
 
 1. **Where the links come from decides everything.** Don't let a phone-size model guess "you need X before Y". In a
    published study of course notes, a 3B model's links were judged right only 9% to 36% of the time
@@ -96,5 +96,10 @@ necessary, and not enough.
    rather than in place of it.
 4. **Test the graph against a fresh one.** Make random changes to the records, update the graph after each, and compare it
    row for row with a graph built from nothing. Ours found a renamed note that kept its old links in the first run.
+5. **Check the links on notes you didn't fix them on.** Independent checkers marked 14 of 100 links wrong, mostly everyday
+   words taken for ideas ("no credit", "doesn't mean"). Word rules brought that to 0 of 50 on the notes we had worked with, and
+   only from 8 to 7 of 50 on a student we hadn't. Long jumps over missing steps were also often wrong, so we took those out.
+6. **A map of general ideas finds general connections.** Against a list written by an expert beforehand, the graph had 43 of 91
+   connections between classes. Math with science was good. Novels with history were almost all missed.
 
 Tested in `test/recipes-selftest.ts`.
