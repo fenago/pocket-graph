@@ -23,13 +23,26 @@ export async function embedPassages(
     embedder.model,
     scope,
   );
-  const todo = rows.filter((r) => r.cur !== r.h);
+  // The same text under the same title (one idea found in ten sources) is embedded once and copied.
+  const doc = (r: (typeof rows)[number]) => passageDoc(r.title, r.text);
+  const ready = new Map<string, string>();
+  for (const r of rows) if (r.cur === r.h) ready.set(doc(r), r.id);
+  const todo: typeof rows = [];
+  const twins: typeof rows = [];
+  for (const r of rows) {
+    if (r.cur === r.h) continue;
+    if (ready.has(doc(r))) twins.push(r);
+    else {
+      ready.set(doc(r), r.id);
+      todo.push(r);
+    }
+  }
   const batch = opts.batch ?? 16;
   let done = 0;
   for (let i = 0; i < todo.length; i += batch) {
     if (opts.stop?.()) break;
     const part = todo.slice(i, i + batch);
-    const vecs = await embedder.embedDocs(part.map((r) => passageDoc(r.title, r.text)));
+    const vecs = await embedder.embedDocs(part.map(doc));
     await sql.tx(async () => {
       for (let j = 0; j < part.length; j++) {
         const v = vecs[j];
@@ -40,6 +53,11 @@ export async function embedPassages(
     done += part.length;
     opts.onProgress?.(done, todo.length);
   }
+  if (twins.length)
+    await sql.tx(async () => {
+      for (const r of twins)
+        await sql.run('INSERT OR REPLACE INTO pg_vectors (ref, scope, model, dim, text_hash, vec) SELECT ?, scope, model, dim, ?, vec FROM pg_vectors WHERE ref = ? AND model = ?', r.id, r.h ?? '', ready.get(doc(r))!, embedder.model);
+    });
   // Vectors of passages that no longer exist.
   await sql.run('DELETE FROM pg_vectors WHERE scope = ? AND ref NOT IN (SELECT id FROM pg_passages WHERE scope = ?)', scope, scope);
   vectorGen.n++;

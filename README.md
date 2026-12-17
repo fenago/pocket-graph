@@ -184,7 +184,7 @@ Our first real model had 14 predictions and learned from a million made-up peopl
 | [`training/`](training) | The graph neural network trainer |
 | [`prompts/`](prompts) | The seven starter prompts |
 | [`examples/`](examples) | The garden log, an Expo app, and three finished designs: field notes, home repairs, learning |
-| [`docs/`](docs) | [Design](docs/design.md), [answering questions](docs/answering.md), [schema starter](docs/schema-starter.md), [playbook](docs/playbook.md), [a learning app, worked through](docs/learning-voyage.md), [3D views](docs/views.md) |
+| [`docs/`](docs) | [Design](docs/design.md), [answering questions](docs/answering.md), [query recipes](docs/recipes.md), [schema starter](docs/schema-starter.md), [playbook](docs/playbook.md), [a learning app, worked through](docs/learning-voyage.md), [3D views](docs/views.md) |
 | [`test/`](test) | Every test, on made-up data |
 
 ## What it isn't

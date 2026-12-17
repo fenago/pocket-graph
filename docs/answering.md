@@ -137,4 +137,5 @@ From the research (sources in the app's `docs/benchmarks/graph-bench/research.md
 
 Not worth it for one person's records: community summaries, model-written SQL or Cypher.
 
-Walks across many links (paths, order, closure, ranking) are coming as query recipes of their own.
+Walks across many links (paths, order, everything below or above a thing, ranking) are in [recipes.md](recipes.md),
+with what each part added in a second app's benchmark.

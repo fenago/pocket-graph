@@ -6,3 +6,5 @@ export { buildSeries, rangeOf, slopePerYear, downsample, SERIES_CHART_POINTS } f
 export { edgeIn, nodeIn, dayMs } from './time';
 export { thingCard } from './card';
 export type { CardLink, CardOpts, CardPeer, ThingCard } from './card';
+export { between, inOrder, loadWeb, onTop, rank, under, webOf } from './recipes';
+export type { Between, BetweenOpts, Order, RankOpts, Reached, Web, WebLink, WebOpts } from './recipes';
