@@ -98,6 +98,51 @@ Each of these lost correct answers in the benchmark. Most are about linking the 
 | Only current records listed | "Which place did I use before?" had nothing to answer from | Cards show former links and peers with their end dates |
 | An alarm word in a history question | A safety check caught a scary word in "does it run in my family?" and stopped the answer | Take out only the history phrase; a scary word anywhere else still counts (and test both ways) |
 
+## When a link is replaced: `supersedes`
+
+Some relations hold several at once but move over time: tests done at two labs in the same years, then every test
+at the new one. The rows never say the old link ended, so without help it stays open for years and the old place
+stays "current". Mark such a relation `supersedes: true` (it needs `temporal: true`; `defineSchema` refuses it
+otherwise):
+
+```ts
+'tested at': { from: ['test'], to: ['lab'], temporal: true, supersedes: true, madeBy: ['record', 'decision'] },
+```
+
+Derive then ends a link on the last day it was seen when another link of the same relation, from the same thing,
+to a different thing, began after that day. Links used side by side (each began before the other was last seen)
+both stay open. A link the person decided on is never changed. A place every link to which has ended this way,
+with no link to it still open, becomes `past`. Test: `test/supersedes-selftest.ts`.
+
+## What "working perfectly" means: six checks
+
+A graph that is the model of a person (or a learner, or a garden) has to be right, not just useful. These six
+checks, each its own test, say what right means. Treat a miss in any of them as a defect.
+
+| # | Check | How to test it |
+|---|---|---|
+| 1 | **True links only** | Write the true map of links by hand, from the raw rows, by someone (or an agent) who has not seen the graph. Every link the graph makes must be in it (precision). |
+| 2 | **Connect across records** | The same map: every true link must be in the graph (recall), with dates that agree, and every thing with the right current or former state. |
+| 3 | **Find everything a question needs** | For a set of questions, what a right answer needs must reach the model (the `find` check: seconds, no model). |
+| 4 | **Beat plain search** | Real answers from the graph and from plain search over the same passages, paired as A and B in random order, the key kept apart, graded by a reader who does not know which is which. |
+| 5 | **Know the person** | Each person's answers have their own items and no one else's; private items are counted, never named. |
+| 6 | **Stay right as records change** | Add, stop, delete and restore a record: the graph and the answers follow. |
+
+Links the graph is not sure of (a word match, a specialty that fits) are made `suggested`: shown as "not sure"
+for the person to confirm, and counted apart from the graph's claims in check 1.
+
+What the first app on pocket-graph found with these checks (the six numbers before and after are in its
+`docs/benchmarks/graph-bench/`):
+
+- Replaced links never ended, and a place everything had moved away from stayed current (now `supersedes`).
+- A schema rule was only checked when another option was also set (a nested `if`): a test of the error, not just
+  of the happy path, caught it.
+- A test known by a different name at each lab must be one thing, or "who ordered my last one" reads an older
+  name's doctor. Mark the newest result of each thing as LATEST in the facts.
+- A link from a symptom phrase ("nausea of pregnancy") to the condition it names is likely, not sure: suggested.
+- Comparing dates against the hand map: when two true links land on one graph link (two names of one test), compare
+  the graph's dates with their combined span.
+
 ## Measuring it
 
 The benchmark that found all this lives in the app that uses pocket-graph; the method is general:

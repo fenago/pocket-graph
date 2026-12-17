@@ -47,6 +47,12 @@ export type RelDef = {
   sameFamily?: readonly (readonly string[])[];
   /** May carry valid_from / valid_until. */
   temporal?: boolean;
+  /**
+   * Replaced by a newer one: when the same `a` has this rel to another `b` that began after this link was last
+   * seen, this link ended the last day it was seen. For rels that may hold several at once (two places in the
+   * same years) but move over time (everything moved from one place to another). Needs temporal.
+   */
+  supersedes?: boolean;
   /** Which origins may make it. An origin type not listed is refused (an AI may not make a rel that lacks 'ai'). */
   madeBy: readonly OriginType[];
   /** Relation extraction may offer it, always as a suggestion (docs/design.md §6c). Requires 'ai' in madeBy. */

@@ -68,6 +68,7 @@ export function schemaProblems(s: Schema): string[] {
       if (r.card.whileCurrent && r.card.out !== 'one' && r.card.in !== 'one') out.push(`rel "${name}": whileCurrent needs a card of 'one'`);
       if (r.card.whileCurrent && !r.temporal) out.push(`rel "${name}": whileCurrent needs temporal (only edges with valid_until can end)`);
     }
+    if (r.supersedes && !r.temporal) out.push(`rel "${name}": supersedes needs temporal (only edges with valid_until can end)`);
     if (r.symmetric) {
       const same = r.from === '*' || r.to === '*' ? r.from === r.to : r.from.length === r.to.length && r.from.every((k) => (r.to as readonly string[]).includes(k));
       if (!same) out.push(`rel "${name}": symmetric needs the same kinds at both ends`);

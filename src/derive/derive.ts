@@ -279,6 +279,8 @@ function* stepsOf<Rows>(plugin: PluginX<Rows>, rows: Rows, scope: string, opts: 
           th = newThing(key, t.kind, t.name, { state: 'mentioned', suggested: false, code_system: t.code?.system ?? null, code: t.code?.code ?? null, origin: `record:${r.ref}` as Origin });
           things.set(id, th);
         }
+        // A state the plug-in knows (a place named on a current row is current too): current wins.
+        if (t.state && th.node.state !== 'current' && (th.node.state === 'mentioned' || t.state === 'current')) th.node.state = t.state;
         for (const x of t.names) {
           const f = fold(x);
           if (f) th.names.add(f);
@@ -521,6 +523,42 @@ function* stepsOf<Rows>(plugin: PluginX<Rows>, rows: Rows, scope: string, opts: 
       const keep = xs[0];
       if (keep.origin.startsWith('decision:')) continue;
       for (const l of xs.slice(1)) if (!l.origin.startsWith('decision:')) l.valid_until = day(keep) || 'ended';
+    }
+  }
+  // A rel that moves over time (schema `supersedes`): a link last seen before another of the same rel from the
+  // same `a` began has been replaced, and ended the last day it was seen. A link to the old place stayed open
+  // for two years after every later one went to the new place.
+  if (opts.schema) {
+    const byA = new Map<string, Link[]>();
+    for (const l of links.values()) {
+      if (!opts.schema.schema.rels[l.rel]?.supersedes || l.suggested) continue;
+      const k = `${l.rel}|${l.a}`;
+      byA.set(k, [...(byA.get(k) ?? []), l]);
+    }
+    // Where a link was replaced: its `b` (the old place), checked below.
+    const replaced = new Set<string>();
+    for (const xs of byA.values()) {
+      if (xs.length < 2) continue;
+      for (const l of xs) {
+        // Also when an end was already given that is later than the last day seen (the other end left some time
+        // after its last use): the replacement says the link was over by then.
+        if (!l.last_seen || l.origin.startsWith('decision:') || (l.valid_until != null && l.valid_until <= l.last_seen)) continue;
+        const seen = l.last_seen;
+        if (xs.some((o) => o !== l && o.b !== l.b && o.valid_from && o.valid_from > seen)) {
+          l.valid_until = seen;
+          replaced.add(l.b);
+        }
+      }
+    }
+    // A place replaced everywhere (a link to it was replaced, and no link to it is still open) is in the past: an
+    // old place stayed "current" after everything had moved to the new one.
+    if (replaced.size) {
+      const open = new Set<string>();
+      for (const l of links.values()) if (l.rel !== IS_REL && !TIMELESS.has(l.rel) && !l.valid_until) open.add(l.a).add(l.b);
+      for (const id of replaced) {
+        const n = things.get(id)?.node;
+        if (n && n.state === 'current' && !open.has(id) && !n.origin.startsWith('decision:')) n.state = 'past';
+      }
     }
   }
   // How sure "mentioned with" is grows with how often the two are named together.
