@@ -250,6 +250,61 @@ again: "no" removes the edge, "yes" makes it sure. Every answer is also a label 
 One trap: decisions name a thing by its **key**, not its node id. A decision that names the wrong one is saved,
 finds no edge, and goes dormant without an error. Test that a "no" really removes the edge.
 
+## Technique 14: who and where come from the header, typed; then one name, many spellings
+
+*Measured in the first app (a health app), with every form-filled record thrown away and only its 315 documents
+kept: visit notes, voice notes, label photos, printed reports, bills, cards. Rules only, no model.*
+
+A document's header and label say who and where more surely than its sentences do: "Provider: …" on a note, the
+ordering person and the company on a printed report, the person and the shop on a label. Read those fields as typed
+points (a person, a place) linked to the thing on the same page, instead of hoping a co-mention links them.
+
+| What was read from the documents | True links found (of 212) | Precision |
+|---|---|---|
+| The app before this work | 1 | — |
+| Note rules and a save plan (technique 16) | 58 | 88% |
+| + people and places from headers and labels, matched by name | 99 | 93% |
+| Co-mention suggestions, for comparison | 2 of 4 suggested | 50% |
+
+Then match before adding. The same person was "QUILL, JANE" on one report, "J QUILL" on the next, "Dr. Jane Quill"
+in a note; a shop came with its phone number glued on. `ground/names.ts` gives `personName`, `samePerson` (last names
+match, first names agree or one side has none, an initial agrees with a name it starts), `placeName`, `samePlace`
+and `fullerName`. A short name grows to the fuller one seen later. A last name alone is never enough to add a new
+person: it can only match one already there.
+
+**What went wrong first:** a header line that is not a place ("MEMBER CARD", "RECORDS SUMMARY") was read as one; a
+person first met in a passing mention kept an empty role when a later page said it ("fill what is empty, never
+overwrite" fixed it). And the reader for one report layout had never read its "ordered by" field at all: one line of
+code, found only because the test counted links by kind.
+
+## Technique 15: what was stopped, from the nearest verb
+
+Free text changes state more than it states it: "stopped X, now on Y", "X (discontinued)", "added X to the list of
+things that didn't agree with me". For each thing named, the nearest state verb before it in the same clause decides
+(stop, start, keep), a later stop in the same note wins over an earlier mention, and a stop for something already saved
+becomes an update to that point, not a new point. Measured: things with the right current-or-past state went from 10
+to 55 of 78. The trap: spelling fixes ("lisinipril") moved the word, so finding it again by its fixed spelling failed
+and both things were marked stopped; positions, not string search, fixed it.
+
+## Technique 16: one pure save plan, run by the app and by the test
+
+The step from "found items" to "points and links written" is where most loss hid, and it is the step tests skip. Make
+it a pure function, `plan(items, current) → steps` (add, update, stop, link), run it in the app and in the benchmark,
+and measure the graph it builds. It found two losses no reader test could: a stop for a thing already saved was
+dropped, and a found "by whom" was never turned into a link.
+
+Answers, same 108 questions whose answers are in the documents, small on-device model:
+
+| Graph built from | Right answers |
+|---|---|
+| Documents only, plain word search | 63 |
+| Documents only, plain meaning search | 71 |
+| Documents only, search with the graph | 79 |
+| What the readers found in them (techniques 14 to 16) | 89 |
+
+Better on 11 questions, worse on 1 (a grading quibble). The links went from 1 to 99; the answers moved 10. As
+technique 5 says: a better graph is not a better answer, and both have to be counted.
+
 ## How to test a free-text graph
 
 Six checks, reported together every time, good and bad:
@@ -320,6 +375,17 @@ proposal is one reader with a quote as proof. None of this is measured yet; it m
 - **Trust in three levels:** sure, not sure, and the user said so.
 
 ### Where a graph network could earn a place
+
+From the first app (technique 14's numbers), proposed and not yet trained:
+
+- **Same-thing head on names read from text**: score "J QUILL" against "Jane Quill" from the name and the
+  neighbors they share (same place, same dates). Must beat `samePerson` rules, which are already at 93% precision.
+- **Missing "for" and "treats" links**: notes rarely say why in the sentence that names a thing (0 of 21 found). A
+  link-completion head over thing–reason pairs that co-occur across a person's documents, shown as "not sure" until
+  the user says yes.
+- **State head**: is this thing current or past, from the dates and verbs around every mention. Rules reach 55 of 78.
+
+The general ones, from the second app:
 
 Our first test found no gain from a network for mastery, and closeness alone failed for cross-group links. What changed
 is labels: about 1,400 checked links (with 22 hard "no"s), 240 link verdicts, 242 judged note pairs. In order:
