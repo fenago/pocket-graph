@@ -23,6 +23,10 @@ built any of it.
    three times and the answers once.
 6. **Keep one set of data you never open.** Everything looked better on the notes we had worked with than on the
    student we hadn't.
+7. **Write for the small model, and test the wording.** One fact to a sentence. Mark old text as old. When the
+   record contradicts the user, say "No" first. A reworded line can make answers worse: regrade after every change.
+8. **Links across groups are written and then read by someone else.** Closeness of meaning doesn't find them.
+9. **What the app isn't sure of, the user settles**, on screen, next to the thing it is about.
 
 ## Why free text is harder than records
 
@@ -182,6 +186,70 @@ Make the mark from everything the reading depends on: map version, text, title, 
 Derived things need the same care: the "sure / not sure" marks and the pairs are worked out again when their inputs
 change, and are never deleted by the pass that re-reads one note.
 
+## Technique 10: facts for a small model, one to a line
+
+A small on-device model does not read a dense line the way a person does. Handed "6 of 7 right. First: October 14.
+Last: December 9, 1 of 1 that day. Missed 1, on October 14", it wrote "6 of 7 right on October 14". Three rules, each
+from a failure we read:
+
+- **One fact, one sentence, its own subject.** "Ser or estar, in all: 6 of 7 right." "Ser or estar, last practiced:
+  December 9. On that one day: 1 of 1 right." A total and a day never share a sentence.
+- **Test the wording, not just the fact.** Our first rewrite said "missed: 9 over all days together, not on one day".
+  The model wrote "missed 9 out of 12 days together". A blind regrade caught it. Plainer won: "the most recent
+  wrong answer was on December 14".
+- **When the record contradicts the user, lead with it.** A small model agrees with whatever a person says about
+  themself. If they say "you saw me get those right" and the record has nothing, the first fact is "No: there are no
+  answers on this in their record", and the instruction says not to agree.
+
+Measured on 48 questions about a user's own record, graded blind beside the old answers: good answers 20 to 27,
+answers with something false 12 to 4, better on 14 and worse on 6. On a sealed user: good 2 to 5 of 12.
+
+## Technique 11: mark text that newer text took back
+
+Free text is never retracted. A note that says "quiz Wednesday" stays after a later note says "no quiz". Search finds
+the old one, and the model reads it out as news. Working the current date out and stating it as a fact was not enough:
+the model still cited the old passage.
+
+- When a newer note moves or cancels something, keep **what it replaced and where** (the older passage), not only the
+  current value.
+- Hand the older passage over with a note in front: "OUT OF DATE: the quiz this note puts on Wednesday was CANCELLED
+  by the newer note “…”". **For the model only.** The user still sees their note as they wrote it: keep the marker in
+  a side field, not in the passage text. (We put it in the text first. It leaked into what the user would see and
+  broke the script that matches passages to notes.)
+- Don't say it twice. If a fact line already says "that replaces Friday", a second line about the same change made
+  answers worse.
+
+This is PocketGraph's `supersedes` idea applied to text. In "when" questions, false answers went from 4 of 8 to none.
+
+## Technique 12: write the cross-group links, then have someone else read them
+
+Guessing links between subjects from closeness of meaning gave nonsense (technique 6). What worked is plain: a
+**writing pass** and a separate **checking pass**.
+
+- Split the map into groups of subjects that really touch (math with physical science; science with science;
+  literature with history). Give each writer the ideas with one-line definitions and the links that already exist.
+  Ask only for links between two different subjects, each with a reason of at most 20 words that states the mechanism.
+- A checker who did not write them, and cannot see the writer's notes, gives each link keep, fix or drop. Tell the
+  checker to be strict on facts and to turn a "needs" into a "uses" when a student could understand one without the
+  other.
+- Keep the dropped ones with the reason. They are the hard "no" examples a link model needs later, and a list of what
+  not to write again.
+
+Ours: 1,446 written, 22 dropped, 51 corrected. Typical drops: two ideas that share a word (false dilemma and the
+framing effect), an analogy with no mechanism (a company's head office as "federalism"), a contested claim stated as
+fact. Expert connections found on a sealed user went from 11 to 16 of 42; on the open ones from 25 to 27 of 30, 12 to
+14 and 12 to 14. What is still missed runs through particulars (a novel, a lab), not general ideas.
+
+## Technique 13: let the user settle what the app is not sure of
+
+A "not sure" link should not be stated by the model and should not be hidden either. Show it to the person as a
+question, next to the thing it is about: "This note may go with “…” in your other class." Both passages side by side,
+and two buttons. Store the answer as a decision, outside the rebuilt tables, so it stays when the graph is built
+again: "no" removes the edge, "yes" makes it sure. Every answer is also a label for a later ranking model.
+
+One trap: decisions name a thing by its **key**, not its node id. A decision that names the wrong one is saved,
+finds no edge, and goes dormant without an error. Test that a "no" really removes the edge.
+
 ## How to test a free-text graph
 
 Six checks, reported together every time, good and bad:
@@ -216,9 +284,9 @@ Rules that kept it honest:
 | Check | Result |
 |---|---|
 | True links | Sure links on a new student: 30 right, 7 weak, 4 wrong |
-| Across groups | 11 of 42 expert connections on a new student; 25 of 30 on the best open one |
+| Across groups | 16 of 42 expert connections on a new student (11 before the cross-subject links); 27 of 30 on the best open one |
 | Finds what's needed | 142 of 172 questions |
-| Beats search alone | 59 good answers against 30; better on 62, worse on 21 |
+| Beats search alone | 59 good answers against 30; better on 62, worse on 21. After the false-statement work, own-record answers: 27 good of 48, 4 with something false (was 20 and 12) |
 | Knows the user | 203 of 230 facts looked up |
 | Stays right | Passes 200 random changes |
 
@@ -226,17 +294,43 @@ Rules that kept it honest:
 
 In order of what we think it is worth:
 
-1. **Fewer false statements.** The model says more with the graph and more of it is wrong. Give it less, mark what
-   is certain, and check its claims against the passages before showing them.
-2. **Links between subjects, written and checked.** Two of three missed connections had both ideas in the graph and
-   no link between them. Guessing from closeness failed. A writing pass and a checking pass, as for the rest of the
-   map, limited to pairs of subjects.
+1. **Fewer false statements, part two.** Done for the user's own record (techniques 10 and 11). Not done for answers
+   from notes, where about 1 in 5 still says something false: the model's own reading and arithmetic slips. Next is a
+   check by code: every number and date in a reply must appear in what the model was handed.
+2. **Links between subjects, written and checked.** Done (technique 12). It helped, and showed what is really
+   missing: particulars.
 3. **The user's own particulars.** A book, a lab, a case: things no general map has. Likely a small "things in these
    notes" list read once per note by the model, kept as "not sure" until the user or a second note confirms it.
 4. **A label for reminders.** So dates stay findable and stop posing as content.
 5. **Sure links at 1 wrong in 10 on new data.** The next lever is the passage choice: a link is often right and shown
    beside the wrong passage.
 6. **Real users.** Every student here is made up. Real notes will be shorter, messier, and in more languages.
+
+### Readers, fields and links worth adding (proposed, not yet proven)
+
+The pattern under every weak number: the graph knows general ideas well and the user's own particulars badly. Each
+proposal is one reader with a quote as proof. None of this is measured yet; it moves up into the techniques when it is.
+
+- **Readers:** dates and events (read once, when the note is read, not at question time); what a passage is for
+  (teaches, example, reminders, list); definitions ("X is…"); the user's own short forms; formulas by shape; named
+  things (books, people, events); what was stressed ("on the test").
+- **Fields:** on a mention, its role (defines, uses, mentions), count, and whether it is in a heading; on a passage,
+  the day it is *from* as well as the day it was added, and what replaced it; on any shown link, the user's yes or no.
+- **Links:** replaces, defines, example of, covers (an event covers ideas), not the same as (look-alike ideas).
+- **Trust in three levels:** sure, not sure, and the user said so.
+
+### Where a graph network could earn a place
+
+Our first test found no gain from a network for mastery, and closeness alone failed for cross-group links. What changed
+is labels: about 1,400 checked links (with 22 hard "no"s), 240 link verdicts, 242 judged note pairs. In order:
+
+1. **Neighbors vote on a meaning** (no training first): an ambiguous word is the physics "power" if work, energy and
+   watt are found in the same note. Must beat the meaning check of technique 3.
+2. **A missing-link finder on the map**, trained on kept and dropped links, to suggest candidates for a checker.
+   Never shown to users unchecked. Must beat closeness of definitions.
+3. **A scorer for note pairs**, replacing "ten closest, 300 letters", fed by users' yes and no.
+
+With this few labels a plain model over graph features may match a network. If it does, ship the plain one.
 
 See also: [recipes](recipes.md) for the look-ups themselves, [answering](answering.md) for the fact cards,
 [a learning app, worked through](learning-voyage.md) for the design.
